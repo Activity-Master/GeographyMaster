@@ -9,6 +9,7 @@ module com.guicedee.activitymaster.geography {
 
 	requires com.guicedee.activitymaster.fsdm;
 	requires com.guicedee.activitymaster.sessions;
+	requires com.guicedee.jsonrepresentation;
 
 
 	// OpenAPI 3.1 (Swagger) annotation support

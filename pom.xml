@@ -19,6 +19,11 @@
 
     <dependencies>
 
+        <dependency>
+            <groupId>com.guicedee.modules.representations</groupId>
+            <artifactId>json-representation</artifactId>
+        </dependency>
+
 
         <dependency>
             <groupId>com.activity-master</groupId>
