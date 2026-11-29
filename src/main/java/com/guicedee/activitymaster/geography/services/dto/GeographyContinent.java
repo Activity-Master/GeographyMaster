@@ -11,21 +11,19 @@ import java.io.Serial;
 
 @Data
 @Accessors(chain = true)
-@EqualsAndHashCode(of="continentCode",callSuper = false)
-public class GeographyContinent
-		extends GeographyDefaultDto<GeographyContinent>
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
+@EqualsAndHashCode(of = "continentCode", callSuper = false)
+public class GeographyContinent extends GeographyDefaultDto<GeographyContinent> {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@NotNull
-	private String continentCode;
-	@NotNull
-	private String continentName;
+    @NotNull
+    private String continentCode;
 
-	@Override
-	public String toString()
-	{
-		return continentName;
-	}
+    @NotNull
+    private String continentName;
+
+    @Override
+    public String toString() {
+        return continentName;
+    }
 }

@@ -7,32 +7,30 @@ import lombok.experimental.Accessors;
 
 @Data
 @Accessors(chain = true)
-public class GeographyCall
-{
-	private IInvolvedParty<?,?> involvedParty;
+public class GeographyCall {
+    private IInvolvedParty<?, ?> involvedParty;
 
-	private String ipAddress;
-	private String hostname;
+    private String ipAddress;
+    private String hostname;
 
-	private IInvolvedParty<?,?> isp;
-	private IInvolvedParty<?,?> ispOrganization;
-	private IInvolvedParty<?,?> asn;
-	private IInvolvedParty<?,?> asnOrg;
+    private IInvolvedParty<?, ?> isp;
+    private IInvolvedParty<?, ?> ispOrganization;
+    private IInvolvedParty<?, ?> asn;
+    private IInvolvedParty<?, ?> asnOrg;
 
-	private GeographyCoordinates coordinates;
+    private GeographyCoordinates coordinates;
 
-	private String postalCode;
+    private String postalCode;
 
-	private GeographyCity city;
+    private GeographyCity city;
 
-	private GeographyCountry country;
+    private GeographyCountry country;
 
-	private GeographyMunicipalArea region;
+    private GeographyMunicipalArea region;
 
-	private GeographyContinent continent;
+    private GeographyContinent continent;
 
-	private GeographyTimezone timezone;
+    private GeographyTimezone timezone;
 
-	private GeographyCurrency currency;
-
+    private GeographyCurrency currency;
 }

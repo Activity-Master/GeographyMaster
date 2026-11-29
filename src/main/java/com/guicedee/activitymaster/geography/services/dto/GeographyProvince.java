@@ -7,8 +7,4 @@ import lombok.experimental.Accessors;
 @Data
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
-public class GeographyProvince<J extends GeographyProvince<J>>
-		extends GeoNameDefaultData<J>
-{
-
-}
+public class GeographyProvince<J extends GeographyProvince<J>> extends GeoNameDefaultData<J> {}

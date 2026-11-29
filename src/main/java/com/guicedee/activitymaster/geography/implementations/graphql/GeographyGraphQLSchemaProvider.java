@@ -28,10 +28,8 @@ import org.hibernate.reactive.mutiny.Mutiny;
  * <p>The {@code Query} root is shared with the core {@code FsdmGraphQLSchemaProvider}; this provider
  * therefore {@code extend}s it rather than redefining it.</p>
  */
-public class GeographyGraphQLSchemaProvider implements IGraphQLSchemaProvider<GeographyGraphQLSchemaProvider>
-{
-    private static final String SDL =
-            "\"A country as stored within the ActivityMaster geography warehouse.\"\n"
+public class GeographyGraphQLSchemaProvider implements IGraphQLSchemaProvider<GeographyGraphQLSchemaProvider> {
+    private static final String SDL = "\"A country as stored within the ActivityMaster geography warehouse.\"\n"
             + "type GeographyCountry {\n"
             + "    \"The warehouse Geography row identifier.\"\n"
             + "    geographyId: String\n"
@@ -73,29 +71,33 @@ public class GeographyGraphQLSchemaProvider implements IGraphQLSchemaProvider<Ge
             + "}\n";
 
     @Override
-    public TypeDefinitionRegistry getTypeDefinitions()
-    {
+    public TypeDefinitionRegistry getTypeDefinitions() {
         return new SchemaParser().parse(SDL);
     }
 
     @Override
-    public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder)
-    {
-        return builder
-                .type("Query", q -> q.dataFetcher("geographyCountry", countryFetcher()))
-                .type("GeographyCountry", t -> t
-                        .dataFetcher("flagResourceId", env -> {
-                            GeographyCountry c = env.getSource();
-                            return c == null || c.getFlagResourceId() == null ? null : c.getFlagResourceId().toString();
-                        })
-                        .dataFetcher("geographyId", env -> {
-                            GeographyCountry c = env.getSource();
-                            return c == null || c.getGeographyId() == null ? null : c.getGeographyId().toString();
-                        })
-                        .dataFetcher("geonameId", env -> {
-                            GeographyCountry c = env.getSource();
-                            return c == null || c.getGeonameId() == null ? null : c.getGeonameId().toString();
-                        }));
+    public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
+        return builder.type("Query", q -> q.dataFetcher("geographyCountry", countryFetcher()))
+                .type(
+                        "GeographyCountry",
+                        t -> t.dataFetcher("flagResourceId", env -> {
+                                    GeographyCountry c = env.getSource();
+                                    return c == null || c.getFlagResourceId() == null
+                                            ? null
+                                            : c.getFlagResourceId().toString();
+                                })
+                                .dataFetcher("geographyId", env -> {
+                                    GeographyCountry c = env.getSource();
+                                    return c == null || c.getGeographyId() == null
+                                            ? null
+                                            : c.getGeographyId().toString();
+                                })
+                                .dataFetcher("geonameId", env -> {
+                                    GeographyCountry c = env.getSource();
+                                    return c == null || c.getGeonameId() == null
+                                            ? null
+                                            : c.getGeonameId().toString();
+                                }));
     }
 
     /**
@@ -103,8 +105,7 @@ public class GeographyGraphQLSchemaProvider implements IGraphQLSchemaProvider<Ge
      * canonical Activity Master security/session context and the resulting Mutiny {@link Uni} is
      * bridged to a Vert.x {@link Future} so the auto-installed {@code VertxFutureAdapter} resolves it.
      */
-    private DataFetcher<Future<GeographyCountry>> countryFetcher()
-    {
+    private DataFetcher<Future<GeographyCountry>> countryFetcher() {
         return env -> {
             String enterprise = env.getArgument("enterprise");
             String system = env.getArgument("system");
@@ -121,5 +122,3 @@ public class GeographyGraphQLSchemaProvider implements IGraphQLSchemaProvider<Ge
         };
     }
 }
-
-

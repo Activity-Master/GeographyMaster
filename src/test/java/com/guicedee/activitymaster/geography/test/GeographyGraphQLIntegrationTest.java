@@ -45,8 +45,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class GeographyGraphQLIntegrationTest
-{
+public class GeographyGraphQLIntegrationTest {
     private static final String ENTERPRISE = "GeoGraphQLTestCo";
     private static final String GEO_SYSTEM = IGeographyService.GeographySystemName;
 
@@ -66,8 +65,7 @@ public class GeographyGraphQLIntegrationTest
     private GraphQL graphQL;
 
     @BeforeAll
-    public void setup()
-    {
+    public void setup() {
         ActivityMasterConfiguration.get().setApplicationEnterpriseName(ENTERPRISE);
         IGuiceContext.instance();
 
@@ -83,20 +81,26 @@ public class GeographyGraphQLIntegrationTest
     }
 
     /** Creates and starts the enterprise (which also registers the geography system). */
-    private void bootstrapEnterprise()
-    {
-        sessionFactory.withStatelessSession(session -> session.withTransaction(tx -> {
-            IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-            return enterpriseService.getEnterprise(session, ENTERPRISE)
-                    .onFailure().recoverWithUni(t -> {
-                        var ent = enterpriseService.get();
-                        ent.setName(ENTERPRISE);
-                        ent.setDescription("Geography GraphQL integration-test enterprise");
-                        return enterpriseService.createNewEnterprise(session, ent)
-                                .chain(e -> enterpriseService.startNewEnterprise(session, ENTERPRISE, "admin", "adminadmin!@"));
-                    })
-                    .replaceWith(Uni.createFrom().voidItem());
-        })).await().atMost(Duration.ofMinutes(3));
+    private void bootstrapEnterprise() {
+        sessionFactory
+                .withStatelessSession(session -> session.withTransaction(tx -> {
+                    IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
+                    return enterpriseService
+                            .getEnterprise(session, ENTERPRISE)
+                            .onFailure()
+                            .recoverWithUni(t -> {
+                                var ent = enterpriseService.get();
+                                ent.setName(ENTERPRISE);
+                                ent.setDescription("Geography GraphQL integration-test enterprise");
+                                return enterpriseService
+                                        .createNewEnterprise(session, ent)
+                                        .chain(e -> enterpriseService.startNewEnterprise(
+                                                session, ENTERPRISE, "admin", "adminadmin!@"));
+                            })
+                            .replaceWith(Uni.createFrom().voidItem());
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 
     /**
@@ -104,21 +108,23 @@ public class GeographyGraphQLIntegrationTest
      * required to create a country. The heavyweight CSV loaders (countries, timezones, ZA geodata)
      * are deliberately not run.
      */
-    private void installGeographyTaxonomy()
-    {
+    private void installGeographyTaxonomy() {
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        IEnterprise<?, ?> enterprise = sessionFactory.withStatelessSession(s -> enterpriseService.getEnterprise(s, ENTERPRISE))
-                .await().atMost(Duration.ofMinutes(1));
+        IEnterprise<?, ?> enterprise = sessionFactory
+                .withStatelessSession(s -> enterpriseService.getEnterprise(s, ENTERPRISE))
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertNotNull(enterprise, "Enterprise must exist before installing the geography taxonomy");
 
         GeographySystemInstall install = IGuiceContext.get(GeographySystemInstall.class);
-        Boolean done = install.update((Mutiny.StatelessSession) null, enterprise).await().atMost(Duration.ofMinutes(3));
+        Boolean done = install.update((Mutiny.StatelessSession) null, enterprise)
+                .await()
+                .atMost(Duration.ofMinutes(3));
         assertEquals(Boolean.TRUE, done, "Geography taxonomy installation should succeed");
     }
 
     /** Persists a single, fully-specified country into the ActivityMaster geography warehouse. */
-    private void createTestCountry()
-    {
+    private void createTestCountry() {
         GeographyContinent continent = new GeographyContinent();
         continent.setContinentCode("AF");
         continent.setContinentName("Africa");
@@ -145,19 +151,20 @@ public class GeographyGraphQLIntegrationTest
         country.setGeonameId(GEONAME_ID);
 
         SessionUtils.withActivityMaster(ENTERPRISE, GEO_SYSTEM, tuple -> {
-            GeographyService geographyService = (GeographyService) IGuiceContext.get(IGeographyService.class);
-            return geographyService.createCountry(tuple.getItem1(), country, tuple.getItem3(), tuple.getItem4());
-        }).await().atMost(Duration.ofMinutes(2));
+                    GeographyService geographyService = (GeographyService) IGuiceContext.get(IGeographyService.class);
+                    return geographyService.createCountry(
+                            tuple.getItem1(), country, tuple.getItem3(), tuple.getItem4());
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     // ---------------------------------------------------------------------------------------------
 
     @Test
     @Order(1)
-    public void geographyCountryQueryReturnsStronglyTypedCountry()
-    {
-        String document =
-                "query Country($e: String!, $s: String!, $iso: String!) {\n"
+    public void geographyCountryQueryReturnsStronglyTypedCountry() {
+        String document = "query Country($e: String!, $s: String!, $iso: String!) {\n"
                 + "    geographyCountry(enterprise: $e, system: $s, iso: $iso) {\n"
                 + "        geographyId\n"
                 + "        geonameId\n"
@@ -182,12 +189,9 @@ public class GeographyGraphQLIntegrationTest
                 .build();
 
         ExecutionResult result;
-        try
-        {
+        try {
             result = graphQL.executeAsync(input).get(2, TimeUnit.MINUTES);
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             throw new RuntimeException("GraphQL execution failed for geographyCountry", e);
         }
 
@@ -215,11 +219,10 @@ public class GeographyGraphQLIntegrationTest
 
     @Test
     @Order(2)
-    public void geographyRestServiceReturnsStronglyTypedCountry()
-    {
+    public void geographyRestServiceReturnsStronglyTypedCountry() {
         GeographyRestService restService = IGuiceContext.get(GeographyRestService.class);
-        GeographyCountry country = restService.findCountry(ENTERPRISE, GEO_SYSTEM, ISO)
-                .await().atMost(Duration.ofMinutes(2));
+        GeographyCountry country =
+                restService.findCountry(ENTERPRISE, GEO_SYSTEM, ISO).await().atMost(Duration.ofMinutes(2));
 
         assertNotNull(country, "REST resource should resolve the country DTO");
         assertNotNull(country.getGeographyId(), "geographyId should be populated from the warehouse row");
@@ -235,18 +238,21 @@ public class GeographyGraphQLIntegrationTest
 
     @Test
     @Order(3)
-    public void persistedDataMatchesWhatWasStoredOnActivityMaster()
-    {
+    public void persistedDataMatchesWhatWasStoredOnActivityMaster() {
         // Re-read directly through the service to assert the warehouse round-trip is faithful.
         IGeographyService<?> geographyService = IGuiceContext.get(IGeographyService.class);
         GeographyCountry persisted = SessionUtils.withActivityMaster(ENTERPRISE, GEO_SYSTEM, tuple -> {
-            return geographyService.findCountryDetailed(tuple.getItem1(), ISO, tuple.getItem3(), tuple.getItem4());
-        }).await().atMost(Duration.ofMinutes(2));
+                    return geographyService.findCountryDetailed(
+                            tuple.getItem1(), ISO, tuple.getItem3(), tuple.getItem4());
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(persisted, "The country must be persisted on ActivityMaster");
         // The warehouse stores the ISO as the Geography name and the country name as its description.
         assertEquals(ISO, persisted.getIso(), "Stored Geography name should be the ISO code");
-        assertEquals(COUNTRY_NAME, persisted.getCountryName(), "Stored Geography description should be the country name");
+        assertEquals(
+                COUNTRY_NAME, persisted.getCountryName(), "Stored Geography description should be the country name");
         assertEquals(ISO3, persisted.getIso3());
         assertEquals(ISO_NUMERIC, persisted.getIsoNumeric());
         assertEquals(CAPITAL, persisted.getCapital());
@@ -254,7 +260,3 @@ public class GeographyGraphQLIntegrationTest
         assertEquals(GEONAME_ID, persisted.getGeonameId());
     }
 }
-
-
-
-

@@ -11,9 +11,11 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PostalProvinceResolverTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
 
-    @Test void reconcilesCountrySpecificPostalAndPlaceFeeds() throws Exception {
+    @Test
+    void reconcilesCountrySpecificPostalAndPlaceFeeds() throws Exception {
         Path original = GeoDataLocation.getBaseDirectory();
         GeoDataLocation.setBaseDirectory(directory);
         try {

@@ -15,46 +15,39 @@ import org.hibernate.reactive.mutiny.Mutiny;
 
 @Log4j2
 @Singleton
-public class GeographySystem
-		extends MasterDefaultSystem<GeographySystem>
-		implements IMasterSystem<GeographySystem>
-{
-	@Inject
-	private Provider<ISystemsService<?>> systemsService;
+public class GeographySystem extends MasterDefaultSystem<GeographySystem> implements IMasterSystem<GeographySystem> {
+    @Inject
+    private Provider<ISystemsService<?>> systemsService;
 
-	@Override
-	public Uni<ISystems<?, ?>> registerSystem(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-	{
-		log.info("Registering Geography System for enterprise: '{}'", enterprise.getName());
-		return systemsService.get()
-			.create(session, enterprise, getSystemName(), getSystemDescription())
-			.chain(system -> getSystem(session, enterprise)
-				.chain(sys -> systemsService.get().registerNewSystem(session, enterprise, sys))
-				.chain(() -> Uni.createFrom().item(system)));
-	}
+    @Override
+    public Uni<ISystems<?, ?>> registerSystem(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+        log.info("Registering Geography System for enterprise: '{}'", enterprise.getName());
+        return systemsService
+                .get()
+                .create(session, enterprise, getSystemName(), getSystemDescription())
+                .chain(system -> getSystem(session, enterprise)
+                        .chain(sys -> systemsService.get().registerNewSystem(session, enterprise, sys))
+                        .chain(() -> Uni.createFrom().item(system)));
+    }
 
-	/** Stateless variant — the Geography system has no default data to provision. */
-	@Override
-	public Uni<Void> createDefaults(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-	{
-		return Uni.createFrom().voidItem();
-	}
+    /** Stateless variant — the Geography system has no default data to provision. */
+    @Override
+    public Uni<Void> createDefaults(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+        return Uni.createFrom().voidItem();
+    }
 
-	@Override
-	public int totalTasks()
-	{
-		return 0;
-	}
+    @Override
+    public int totalTasks() {
+        return 0;
+    }
 
-	@Override
-	public String getSystemName()
-	{
-		return IGeographyService.GeographySystemName;
-	}
+    @Override
+    public String getSystemName() {
+        return IGeographyService.GeographySystemName;
+    }
 
-	@Override
-	public String getSystemDescription()
-	{
-		return "The system for maintaining Geography and Locations";
-	}
+    @Override
+    public String getSystemDescription() {
+        return "The system for maintaining Geography and Locations";
+    }
 }

@@ -23,14 +23,16 @@ public final class PostalProvinceResolver {
         Path postal = GeoDataLocation.countryPostalCodeFile(country);
         requestedPlaces = Files.exists(postal) ? new HashSet<>() : null;
         if (requestedPlaces != null) {
-            try (GeoDataFinder finder = new GeoDataFinder(postal, CSVFormat.TDF, GeoDataFiles.ZAPostalCodes.getHeaderNames())) {
+            try (GeoDataFinder finder =
+                    new GeoDataFinder(postal, CSVFormat.TDF, GeoDataFiles.ZAPostalCodes.getHeaderNames())) {
                 for (var row : finder.getRecords()) requestedPlaces.add(key(row.get(2)));
             }
         }
         Path reference = GeoDataLocation.dumpDirectory().resolve("admin1CodesASCII.txt");
         try (GeoDataFinder finder = Files.exists(reference)
                 ? new GeoDataFinder(reference, CSVFormat.TDF, GeoDataFiles.Admin1CodesASCII.getHeaderNames())
-                : new GeoDataFinder(GeoDataFiles.Admin1CodesASCII, CSVFormat.TDF, GeoDataFiles.Admin1CodesASCII.getHeaderNames())) {
+                : new GeoDataFinder(
+                        GeoDataFiles.Admin1CodesASCII, CSVFormat.TDF, GeoDataFiles.Admin1CodesASCII.getHeaderNames())) {
             for (var row : finder.getRecords()) {
                 String code = row.get(0);
                 if (!code.startsWith(country + ".")) continue;
@@ -44,7 +46,10 @@ public final class PostalProvinceResolver {
         if (Files.exists(places)) {
             // Stream large place dumps and retain only names requested by this country's postal feed.
             try (var input = Files.newBufferedReader(places, java.nio.charset.StandardCharsets.UTF_8);
-                 var parser = CSVFormat.TDF.withQuote(null).withHeader(GeoDataFiles.ZAGeoData.getHeaderNames()).parse(input)) {
+                    var parser = CSVFormat.TDF
+                            .withQuote(null)
+                            .withHeader(GeoDataFiles.ZAGeoData.getHeaderNames())
+                            .parse(input)) {
                 for (var row : parser) {
                     if (!country.equals(row.get(8))) continue;
                     String province = country + "." + row.get(10);
@@ -76,8 +81,12 @@ public final class PostalProvinceResolver {
     }
 
     private static String key(String name) {
-        return name == null ? "" : name.toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("\\p{Pd}", " ").replaceAll("\\s+", " ").strip();
+        return name == null
+                ? ""
+                : name.toLowerCase(java.util.Locale.ROOT)
+                        .replaceAll("\\p{Pd}", " ")
+                        .replaceAll("\\s+", " ")
+                        .strip();
     }
 
     public String resolve(String postalCode, String postalName) {

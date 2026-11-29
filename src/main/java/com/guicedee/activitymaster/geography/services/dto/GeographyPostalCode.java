@@ -12,23 +12,21 @@ import java.io.Serializable;
 
 @Data
 @Accessors(chain = true)
-@EqualsAndHashCode(of = "postalCode",callSuper = false)
-public class GeographyPostalCode
-		extends GeographyDefaultDto
-		implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@NotNull
-	private String postalCode;
+@EqualsAndHashCode(of = "postalCode", callSuper = false)
+public class GeographyPostalCode extends GeographyDefaultDto implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	private GeographyCountry countryCode;
-	private String postalCodePlaceName;
+    @NotNull
+    private String postalCode;
 
-	private String parentPlaceName;
-	private String provinceName;
-	/** Country-qualified GeoNames admin1 key, such as AL.40. */
-	private String provinceCode;
+    private GeographyCountry countryCode;
+    private String postalCodePlaceName;
 
-	private GeographyCoordinates coordinates;
+    private String parentPlaceName;
+    private String provinceName;
+    /** Country-qualified GeoNames admin1 key, such as AL.40. */
+    private String provinceCode;
+
+    private GeographyCoordinates coordinates;
 }

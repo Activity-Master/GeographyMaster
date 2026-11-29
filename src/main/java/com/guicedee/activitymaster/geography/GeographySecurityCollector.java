@@ -33,23 +33,18 @@ import java.util.UUID;
  */
 @Log4j2
 @Singleton
-public class GeographySecurityCollector
-{
-	// ---- Stateless twins ----
+public class GeographySecurityCollector {
+    // ---- Stateless twins ----
 
-	public void activate(Mutiny.StatelessSession session)
-	{
-		DefaultSecurityCollector.activate(session);
-	}
+    public void activate(Mutiny.StatelessSession session) {
+        DefaultSecurityCollector.activate(session);
+    }
 
-	public void record(Mutiny.StatelessSession session, IWarehouseCoreTable<?, ?, ?, ?> row)
-	{
-		DefaultSecurityCollector.record(session, row);
-	}
+    public void record(Mutiny.StatelessSession session, IWarehouseCoreTable<?, ?, ?, ?> row) {
+        DefaultSecurityCollector.record(session, row);
+    }
 
-	public Uni<Void> flush(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return DefaultSecurityCollector.flush(session, system, identityToken);
-	}
+    public Uni<Void> flush(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return DefaultSecurityCollector.flush(session, system, identityToken);
+    }
 }
-

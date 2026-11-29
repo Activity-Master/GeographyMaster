@@ -18,31 +18,30 @@ import lombok.EqualsAndHashCode;
 @Data
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
-public class GeoNameDefaultData<J extends GeoNameDefaultData<J>>
-		extends GeographyDefaultDto
-		implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	private final List<String> alternateNames = new ArrayList<>();
-	private String name;
-	private String asciiname;
-	private GeographyCoordinates coordinates;
+public class GeoNameDefaultData<J extends GeoNameDefaultData<J>> extends GeographyDefaultDto implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	private GeographyFeatureClassesClassifications featureClass;
-	private GeographyFeatureCode featureCode;
-	private GeographyCountry countryCode;
+    private final List<String> alternateNames = new ArrayList<>();
+    private String name;
+    private String asciiname;
+    private GeographyCoordinates coordinates;
 
-	private GeographyAsciiCode admin1Code;
-	private GeographyAsciiCode admin2Code;
-	private String admin3Code;
-	private String admin4Code;
+    private GeographyFeatureClassesClassifications featureClass;
+    private GeographyFeatureCode featureCode;
+    private GeographyCountry countryCode;
 
-	private int population;
-	private int elevation;
-	private int dem;
-	@NotNull
-	private GeographyTimezone timezone;
+    private GeographyAsciiCode admin1Code;
+    private GeographyAsciiCode admin2Code;
+    private String admin3Code;
+    private String admin4Code;
 
-	private LocalDateTime modificationDate;
+    private int population;
+    private int elevation;
+    private int dem;
+
+    @NotNull
+    private GeographyTimezone timezone;
+
+    private LocalDateTime modificationDate;
 }

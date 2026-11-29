@@ -9,13 +9,11 @@ import java.io.Serializable;
 
 @Data
 @Accessors(chain = true)
-@EqualsAndHashCode(of = "currencyCode",callSuper = false)
-public class GeographyCurrency
-		implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
+@EqualsAndHashCode(of = "currencyCode", callSuper = false)
+public class GeographyCurrency implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	private String currencyCode;
-	private String currencyName;
+    private String currencyCode;
+    private String currencyName;
 }

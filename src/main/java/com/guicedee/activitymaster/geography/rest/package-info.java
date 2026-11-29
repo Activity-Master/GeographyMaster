@@ -2,4 +2,3 @@
 package com.guicedee.activitymaster.geography.rest;
 
 import com.guicedee.vertx.spi.Verticle;
-

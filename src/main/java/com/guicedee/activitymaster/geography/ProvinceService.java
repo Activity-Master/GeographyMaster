@@ -9,7 +9,6 @@ package com.guicedee.activitymaster.geography;
  * [✓] No parallel operations on a session
  * [✓] No session/transaction creation in libraries
  */
-
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.IActiveFlagService;
@@ -38,7 +37,8 @@ import static com.guicedee.activitymaster.geography.services.enumerations.Geogra
 @Log4j2
 @Singleton
 public class ProvinceService {
-    public static final Set<String> ProvinceClassifications = Set.of(Latitude.toString(),
+    public static final Set<String> ProvinceClassifications = Set.of(
+            Latitude.toString(),
             Longitude.toString(),
             FeatureCodes.toString(),
             FeatureClass.toString(),
@@ -52,47 +52,75 @@ public class ProvinceService {
     @Inject
     private GeographySecurityCollector securityCollector;
 
-
-    public Uni<IGeography<?, ?>> updateProvince(Mutiny.StatelessSession session, @NotNull String name, String description,
-                                                String latitude, String longitude, String featureCodes, String featureClass,
-                                                Integer population, Integer elevation, Integer dEM,
-                                                ISystems<?, ?> system, UUID... identityToken) {
-        return findProvince(session, name, system, identityToken)
-                .chain(toUpdate -> {
-                    Uni<?> chain = Uni.createFrom().voidItem();
-                    if (description != null) {
-                        chain = chain.chain(() -> {
-                            Geography update = new Geography();
-                            update.setId(toUpdate.getId());
-                            update.setDescription(description);
-                            return session.update(update).replaceWith(update).replaceWithVoid();
-                        });
-                    }
-                    if (latitude != null)
-                        chain = chain.chain(() -> toUpdate.addOrUpdateClassification(session, Latitude, latitude, system, identityToken));
-                    if (longitude != null)
-                        chain = chain.chain(() -> toUpdate.addOrUpdateClassification(session, Longitude, longitude, system, identityToken));
-                    if (featureClass != null)
-                        chain = chain.chain(() -> toUpdate.addOrUpdateClassification(session, FeatureClass, featureClass, system, identityToken));
-                    if (featureCodes != null)
-                        chain = chain.chain(() -> toUpdate.addOrUpdateClassification(session, FeatureCodes, featureCodes, system, identityToken));
-                    if (population != null)
-                        chain = chain.chain(() -> toUpdate.addOrUpdateClassification(session, Population, Integer.toString(population), system, identityToken));
-                    if (elevation != null)
-                        chain = chain.chain(() -> toUpdate.addOrUpdateClassification(session, Elevation, Integer.toString(elevation), system, identityToken));
-                    if (dEM != null)
-                        chain = chain.chain(() -> toUpdate.addOrUpdateClassification(session, DEM, Integer.toString(dEM), system, identityToken));
-                    return chain.replaceWith(toUpdate);
+    public Uni<IGeography<?, ?>> updateProvince(
+            Mutiny.StatelessSession session,
+            @NotNull String name,
+            String description,
+            String latitude,
+            String longitude,
+            String featureCodes,
+            String featureClass,
+            Integer population,
+            Integer elevation,
+            Integer dEM,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return findProvince(session, name, system, identityToken).chain(toUpdate -> {
+            Uni<?> chain = Uni.createFrom().voidItem();
+            if (description != null) {
+                chain = chain.chain(() -> {
+                    Geography update = new Geography();
+                    update.setId(toUpdate.getId());
+                    update.setDescription(description);
+                    return session.update(update).replaceWith(update).replaceWithVoid();
                 });
+            }
+            if (latitude != null)
+                chain = chain.chain(
+                        () -> toUpdate.addOrUpdateClassification(session, Latitude, latitude, system, identityToken));
+            if (longitude != null)
+                chain = chain.chain(
+                        () -> toUpdate.addOrUpdateClassification(session, Longitude, longitude, system, identityToken));
+            if (featureClass != null)
+                chain = chain.chain(() ->
+                        toUpdate.addOrUpdateClassification(session, FeatureClass, featureClass, system, identityToken));
+            if (featureCodes != null)
+                chain = chain.chain(() ->
+                        toUpdate.addOrUpdateClassification(session, FeatureCodes, featureCodes, system, identityToken));
+            if (population != null)
+                chain = chain.chain(() -> toUpdate.addOrUpdateClassification(
+                        session, Population, Integer.toString(population), system, identityToken));
+            if (elevation != null)
+                chain = chain.chain(() -> toUpdate.addOrUpdateClassification(
+                        session, Elevation, Integer.toString(elevation), system, identityToken));
+            if (dEM != null)
+                chain = chain.chain(() ->
+                        toUpdate.addOrUpdateClassification(session, DEM, Integer.toString(dEM), system, identityToken));
+            return chain.replaceWith(toUpdate);
+        });
     }
 
     // ---- Stateless twins ----
 
-    public Uni<IGeography<?, ?>> createProvince(Mutiny.StatelessSession session, IGeography<?, ?> country, String code, String name, String originalUniqueID, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IGeography<?, ?>> createProvince(
+            Mutiny.StatelessSession session,
+            IGeography<?, ?> country,
+            String code,
+            String name,
+            String originalUniqueID,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, Province.toString(), system, identityToken)
-                .chain(classification -> new Geography().builder(session)
-                        .withName(code).withClassification((Classification) classification).inActiveRange().inDateRange().withEnterprise(enterprise).getCount()
+        return classificationService
+                .find(session, Province.toString(), system, identityToken)
+                .chain(classification -> new Geography()
+                        .builder(session)
+                        .withName(code)
+                        .withClassification((Classification) classification)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .getCount()
                         .chain(count -> {
                             if (count > 0) return findProvince(session, code, system, identityToken);
                             Geography geo = new Geography();
@@ -104,25 +132,51 @@ public class ProvinceService {
                             geo.setName(code);
                             geo.setDescription(name);
                             IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                            return acService.getActiveFlag(session, enterprise, identityToken)
-                                    .chain(activeFlag -> { geo.setActiveFlagID(activeFlag); return session.insert(geo).replaceWith(geo); })
+                            return acService
+                                    .getActiveFlag(session, enterprise, identityToken)
+                                    .chain(activeFlag -> {
+                                        geo.setActiveFlagID(activeFlag);
+                                        return session.insert(geo).replaceWith(geo);
+                                    })
                                     .chain(persisted -> {
                                         securityCollector.record(session, geo);
                                         Uni<?> setupChain = Uni.createFrom().voidItem();
                                         if (originalUniqueID != null)
-                                            setupChain = setupChain.chain(() -> geo.addClassification(session, GeoNameID.toString(), originalUniqueID, system, identityToken));
-                                        return setupChain.chain(() -> country.addChild(session, geo, NoClassification.toString(), null, system, identityToken).replaceWith((IGeography<?, ?>) geo));
+                                            setupChain = setupChain.chain(() -> geo.addClassification(
+                                                    session,
+                                                    GeoNameID.toString(),
+                                                    originalUniqueID,
+                                                    system,
+                                                    identityToken));
+                                        return setupChain.chain(() -> country.addChild(
+                                                        session,
+                                                        geo,
+                                                        NoClassification.toString(),
+                                                        null,
+                                                        system,
+                                                        identityToken)
+                                                .replaceWith((IGeography<?, ?>) geo));
                                     });
                         }));
     }
 
-    public Uni<IGeography<?, ?>> findProvince(Mutiny.StatelessSession session, String code, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IGeography<?, ?>> findProvince(
+            Mutiny.StatelessSession session, String code, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, Province.toString(), system, identityToken)
-                .chain(classification -> new Geography().builder(session)
-                        .withClassification((Classification) classification).inActiveRange().inDateRange().withEnterprise(enterprise).withName(code).or(Geography_.description, Equals, code)
+        return classificationService
+                .find(session, Province.toString(), system, identityToken)
+                .chain(classification -> new Geography()
+                        .builder(session)
+                        .withClassification((Classification) classification)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withName(code)
+                        .or(Geography_.description, Equals, code)
                         .get()
-                        .onItem().ifNull().failWith(() -> new GeographyException("Cannot find province - " + code))
+                        .onItem()
+                        .ifNull()
+                        .failWith(() -> new GeographyException("Cannot find province - " + code))
                         .map(geo -> (IGeography<?, ?>) geo));
     }
 }

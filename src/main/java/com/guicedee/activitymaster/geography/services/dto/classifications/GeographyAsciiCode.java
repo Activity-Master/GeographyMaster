@@ -10,15 +10,12 @@ import java.io.Serializable;
 
 @Data
 @Accessors(chain = true)
-@EqualsAndHashCode(callSuper = false,of = "name")
-public class GeographyAsciiCode
-		extends GeographyDefaultDto<GeographyAsciiCode>
-		implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
+@EqualsAndHashCode(callSuper = false, of = "name")
+public class GeographyAsciiCode extends GeographyDefaultDto<GeographyAsciiCode> implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	private String code;
-	private String name;
-	private String nameAscii;
+    private String code;
+    private String name;
+    private String nameAscii;
 }

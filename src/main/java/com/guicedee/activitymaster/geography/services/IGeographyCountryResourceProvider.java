@@ -10,11 +10,15 @@ import java.util.UUID;
 
 /** Optional country resources, installed sequentially in the caller's transaction. */
 public interface IGeographyCountryResourceProvider {
-    Uni<Void> ensureResources(Mutiny.StatelessSession session, IGeography<?, ?> country,
-                              ISystems<?, ?> system, UUID... identityToken);
+    Uni<Void> ensureResources(
+            Mutiny.StatelessSession session, IGeography<?, ?> country, ISystems<?, ?> system, UUID... identityToken);
     /** Optional metadata from currently readable resources; never writes during a read. */
-    default Uni<Void> describeResources(Mutiny.StatelessSession session, IGeography<?, ?> country,
-                                        GeographyCountry result, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> describeResources(
+            Mutiny.StatelessSession session,
+            IGeography<?, ?> country,
+            GeographyCountry result,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return Uni.createFrom().voidItem();
     }
 }

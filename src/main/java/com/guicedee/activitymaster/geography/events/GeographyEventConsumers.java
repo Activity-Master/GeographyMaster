@@ -28,140 +28,137 @@ import static com.guicedee.activitymaster.geography.services.IGeographyService.G
  * </ul>
  */
 @Log4j2
-public class GeographyEventConsumers
-{
-	@Inject
-	private IGeographyService<?> geographyService;
+public class GeographyEventConsumers {
+    @Inject
+    private IGeographyService<?> geographyService;
 
-	/**
-	 * Installs a country end-to-end: downloads GeoNames files if needed, then loads provinces,
-	 * districts, towns/cities, and postal codes.
-	 * <p>Message body: ISO-3166 alpha-2 country code (e.g. "ZA")</p>
-	 */
-	@VertxEventDefinition(value = "geography.install.country",
-			options = @VertxEventOptions(worker = true))
-	public String installCountry(Message<String> message)
-	{
-		String countryCode = message.body();
-		log.info("Event bus request: installing country {}", countryCode);
+    /**
+     * Installs a country end-to-end: downloads GeoNames files if needed, then loads provinces,
+     * districts, towns/cities, and postal codes.
+     * <p>Message body: ISO-3166 alpha-2 country code (e.g. "ZA")</p>
+     */
+    @VertxEventDefinition(value = "geography.install.country", options = @VertxEventOptions(worker = true))
+    public String installCountry(Message<String> message) {
+        String countryCode = message.body();
+        log.info("Event bus request: installing country {}", countryCode);
 
-		SessionUtils.<String>withActivityMaster(applicationEnterpriseName, GeographySystemName, tuple -> {
-			var session = tuple.getItem1();
-			var system = tuple.getItem3();
-			var token = tuple.getItem4();
-			return geographyService.installCountry(session, system, countryCode, token)
-					.replaceWith("Country " + countryCode.toUpperCase() + " installed successfully");
-		}).await().indefinitely();
+        SessionUtils.<String>withActivityMaster(applicationEnterpriseName, GeographySystemName, tuple -> {
+                    var session = tuple.getItem1();
+                    var system = tuple.getItem3();
+                    var token = tuple.getItem4();
+                    return geographyService
+                            .installCountry(session, system, countryCode, token)
+                            .replaceWith("Country " + countryCode.toUpperCase() + " installed successfully");
+                })
+                .await()
+                .indefinitely();
 
-		return "Country " + countryCode.toUpperCase() + " installation complete";
-	}
+        return "Country " + countryCode.toUpperCase() + " installation complete";
+    }
 
-	/**
-	 * Loads global ISO-639 language data.
-	 * <p>Message body: enterprise name</p>
-	 */
-	@VertxEventDefinition(value = "geography.install.languages",
-			options = @VertxEventOptions(worker = true))
-	public String installLanguages(Message<String> message)
-	{
-		String enterpriseName = message.body();
-		log.info("Event bus request: loading languages for enterprise={}", enterpriseName);
+    /**
+     * Loads global ISO-639 language data.
+     * <p>Message body: enterprise name</p>
+     */
+    @VertxEventDefinition(value = "geography.install.languages", options = @VertxEventOptions(worker = true))
+    public String installLanguages(Message<String> message) {
+        String enterpriseName = message.body();
+        log.info("Event bus request: loading languages for enterprise={}", enterpriseName);
 
-		SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
-			var session = tuple.getItem1();
-			var system = tuple.getItem3();
-			var token = tuple.getItem4();
-			return geographyService.loadLanguages(session, system, token)
-					.replaceWith("Languages loaded successfully");
-		}).await().indefinitely();
+        SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
+                    var session = tuple.getItem1();
+                    var system = tuple.getItem3();
+                    var token = tuple.getItem4();
+                    return geographyService
+                            .loadLanguages(session, system, token)
+                            .replaceWith("Languages loaded successfully");
+                })
+                .await()
+                .indefinitely();
 
-		return "Languages loaded successfully";
-	}
+        return "Languages loaded successfully";
+    }
 
-	/**
-	 * Loads all country info from GeoNames countryInfo.txt.
-	 * <p>Message body: enterprise name</p>
-	 */
-	@VertxEventDefinition(value = "geography.install.countries",
-			options = @VertxEventOptions(worker = true))
-	public String installCountries(Message<String> message)
-	{
-		String enterpriseName = message.body();
-		log.info("Event bus request: loading country info for enterprise={}", enterpriseName);
+    /**
+     * Loads all country info from GeoNames countryInfo.txt.
+     * <p>Message body: enterprise name</p>
+     */
+    @VertxEventDefinition(value = "geography.install.countries", options = @VertxEventOptions(worker = true))
+    public String installCountries(Message<String> message) {
+        String enterpriseName = message.body();
+        log.info("Event bus request: loading country info for enterprise={}", enterpriseName);
 
-		SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
-			var session = tuple.getItem1();
-			var system = tuple.getItem3();
-			var token = tuple.getItem4();
-			return geographyService.loadCountryInfo(session, system, token)
-					.replaceWith("Country info loaded successfully");
-		}).await().indefinitely();
+        SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
+                    var session = tuple.getItem1();
+                    var system = tuple.getItem3();
+                    var token = tuple.getItem4();
+                    return geographyService
+                            .loadCountryInfo(session, system, token)
+                            .replaceWith("Country info loaded successfully");
+                })
+                .await()
+                .indefinitely();
 
-		return "Country info loaded successfully";
-	}
+        return "Country info loaded successfully";
+    }
 
-	/**
-	 * Loads GeoNames feature codes.
-	 * <p>Message body: enterprise name</p>
-	 */
-	@VertxEventDefinition(value = "geography.install.featurecodes",
-			options = @VertxEventOptions(worker = true))
-	public String installFeatureCodes(Message<String> message)
-	{
-		String enterpriseName = message.body();
-		log.info("Event bus request: loading feature codes for enterprise={}", enterpriseName);
+    /**
+     * Loads GeoNames feature codes.
+     * <p>Message body: enterprise name</p>
+     */
+    @VertxEventDefinition(value = "geography.install.featurecodes", options = @VertxEventOptions(worker = true))
+    public String installFeatureCodes(Message<String> message) {
+        String enterpriseName = message.body();
+        log.info("Event bus request: loading feature codes for enterprise={}", enterpriseName);
 
-		SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
-			var session = tuple.getItem1();
-			var system = tuple.getItem3();
-			var token = tuple.getItem4();
-			return geographyService.loadFeatureCodes(session, system, token)
-					.replaceWith("Feature codes loaded successfully");
-		}).await().indefinitely();
+        SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
+                    var session = tuple.getItem1();
+                    var system = tuple.getItem3();
+                    var token = tuple.getItem4();
+                    return geographyService
+                            .loadFeatureCodes(session, system, token)
+                            .replaceWith("Feature codes loaded successfully");
+                })
+                .await()
+                .indefinitely();
 
-		return "Feature codes loaded successfully";
-	}
+        return "Feature codes loaded successfully";
+    }
 
-	/**
-	 * Loads time zone data for all countries.
-	 * <p>Message body: enterprise name</p>
-	 */
-	@VertxEventDefinition(value = "geography.install.timezones",
-			options = @VertxEventOptions(worker = true))
-	public String installTimeZones(Message<String> message)
-	{
-		String enterpriseName = message.body();
-		log.info("Event bus request: loading time zones for enterprise={}", enterpriseName);
+    /**
+     * Loads time zone data for all countries.
+     * <p>Message body: enterprise name</p>
+     */
+    @VertxEventDefinition(value = "geography.install.timezones", options = @VertxEventOptions(worker = true))
+    public String installTimeZones(Message<String> message) {
+        String enterpriseName = message.body();
+        log.info("Event bus request: loading time zones for enterprise={}", enterpriseName);
 
-		SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
-			var session = tuple.getItem1();
-			var system = tuple.getItem3();
-			var token = tuple.getItem4();
-			return geographyService.loadTimeZones(session, system, token)
-					.replaceWith("Time zones loaded successfully");
-		}).await().indefinitely();
+        SessionUtils.<String>withActivityMaster(enterpriseName, GeographySystemName, tuple -> {
+                    var session = tuple.getItem1();
+                    var system = tuple.getItem3();
+                    var token = tuple.getItem4();
+                    return geographyService
+                            .loadTimeZones(session, system, token)
+                            .replaceWith("Time zones loaded successfully");
+                })
+                .await()
+                .indefinitely();
 
-		return "Time zones loaded successfully";
-	}
+        return "Time zones loaded successfully";
+    }
 
-	/**
-	 * Downloads GeoNames data files for a specific country without installing into the database.
-	 * <p>Message body: ISO-3166 alpha-2 country code (e.g. "ZA")</p>
-	 */
-	@VertxEventDefinition(value = "geography.download.country",
-			options = @VertxEventOptions(worker = true))
-	public String downloadCountryData(Message<String> message)
-	{
-		String countryCode = message.body();
-		log.info("Event bus request: downloading GeoNames data for country={}", countryCode);
+    /**
+     * Downloads GeoNames data files for a specific country without installing into the database.
+     * <p>Message body: ISO-3166 alpha-2 country code (e.g. "ZA")</p>
+     */
+    @VertxEventDefinition(value = "geography.download.country", options = @VertxEventOptions(worker = true))
+    public String downloadCountryData(Message<String> message) {
+        String countryCode = message.body();
+        log.info("Event bus request: downloading GeoNames data for country={}", countryCode);
 
-		geographyService.downloadCountryData(countryCode)
-				.await().indefinitely();
+        geographyService.downloadCountryData(countryCode).await().indefinitely();
 
-		return "GeoNames data downloaded for " + countryCode.toUpperCase();
-	}
+        return "GeoNames data downloaded for " + countryCode.toUpperCase();
+    }
 }
-
-
-
-

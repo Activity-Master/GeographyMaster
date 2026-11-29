@@ -9,7 +9,6 @@ package com.guicedee.activitymaster.geography;
  * [✓] No parallel operations on a session
  * [✓] No session/transaction creation in libraries
  */
-
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService;
@@ -54,64 +53,62 @@ import java.util.UUID;
  */
 @Log4j2
 @Singleton
-public class GeographyScopeTokenService
-{
-	/** Deterministic prefix for a geography node's shadow scope token name. */
-	public static final String SCOPE_TOKEN_PREFIX = "GeoScope:";
+public class GeographyScopeTokenService {
+    /** Deterministic prefix for a geography node's shadow scope token name. */
+    public static final String SCOPE_TOKEN_PREFIX = "GeoScope:";
 
-	@Inject
-	private ISecurityTokenService<?> securityTokenService;
+    @Inject
+    private ISecurityTokenService<?> securityTokenService;
 
-	/** The deterministic, collision-free scope-token name for a geography node. */
-	public static String scopeTokenName(IGeography<?, ?> geo)
-	{
-		return SCOPE_TOKEN_PREFIX + geo.getId();
-	}
+    /** The deterministic, collision-free scope-token name for a geography node. */
+    public static String scopeTokenName(IGeography<?, ?> geo) {
+        return SCOPE_TOKEN_PREFIX + geo.getId();
+    }
 
-	/**
-	 * Resolves the canonical {@code Everywhere} group on the supplied session. Not cached across sessions
-	 * on purpose: a SecurityToken entity is bound to the session it was loaded on, and re-using a detached
-	 * instance as a link association on another reactive session is unsafe. At the coarse gating levels
-	 * (≤ a few hundred countries) the extra lookup per root link is negligible.
-	 */
-	private Uni<ISecurityToken<?, ?>> everywhereGroup(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return securityTokenService.getEverywhereGroup(session, system, identityToken);
-	}
+    /**
+     * Resolves the canonical {@code Everywhere} group on the supplied session. Not cached across sessions
+     * on purpose: a SecurityToken entity is bound to the session it was loaded on, and re-using a detached
+     * instance as a link association on another reactive session is unsafe. At the coarse gating levels
+     * (≤ a few hundred countries) the extra lookup per root link is negligible.
+     */
+    private Uni<ISecurityToken<?, ?>> everywhereGroup(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return securityTokenService.getEverywhereGroup(session, system, identityToken);
+    }
 
-	// ---- Stateless twins ----
+    // ---- Stateless twins ----
 
-	public Uni<ISecurityToken<?, ?>> ensureScope(Mutiny.StatelessSession session, IGeography<?, ?> geo, IGeography<?, ?> parentGeo,
-	                                              String label, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return resolveParentScope(session, parentGeo, system, identityToken)
-				.chain(parentScope -> securityTokenService.create(session,
-						SecurityTokenClassifications.UserGroup.toString(),
-						scopeTokenName(geo),
-						label != null ? label : scopeTokenName(geo),
-						system,
-						parentScope,
-						identityToken));
-	}
+    public Uni<ISecurityToken<?, ?>> ensureScope(
+            Mutiny.StatelessSession session,
+            IGeography<?, ?> geo,
+            IGeography<?, ?> parentGeo,
+            String label,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return resolveParentScope(session, parentGeo, system, identityToken)
+                .chain(parentScope -> securityTokenService.create(
+                        session,
+                        SecurityTokenClassifications.UserGroup.toString(),
+                        scopeTokenName(geo),
+                        label != null ? label : scopeTokenName(geo),
+                        system,
+                        parentScope,
+                        identityToken));
+    }
 
-	private Uni<ISecurityToken<?, ?>> resolveParentScope(Mutiny.StatelessSession session, IGeography<?, ?> parentGeo,
-	                                                     ISystems<?, ?> system, UUID... identityToken)
-	{
-		if (parentGeo == null)
-		{
-			return securityTokenService.getEverywhereGroup(session, system, identityToken);
-		}
-		return findScope(session, parentGeo, system, identityToken)
-				.chain(found -> found != null ? Uni.createFrom().item(found)
-						: securityTokenService.getEverywhereGroup(session, system, identityToken));
-	}
+    private Uni<ISecurityToken<?, ?>> resolveParentScope(
+            Mutiny.StatelessSession session, IGeography<?, ?> parentGeo, ISystems<?, ?> system, UUID... identityToken) {
+        if (parentGeo == null) {
+            return securityTokenService.getEverywhereGroup(session, system, identityToken);
+        }
+        return findScope(session, parentGeo, system, identityToken)
+                .chain(found -> found != null
+                        ? Uni.createFrom().item(found)
+                        : securityTokenService.getEverywhereGroup(session, system, identityToken));
+    }
 
-	public Uni<ISecurityToken<?, ?>> findScope(Mutiny.StatelessSession session, IGeography<?, ?> geo,
-	                                           ISystems<?, ?> system, UUID... identityToken)
-	{
-		return securityTokenService.getSecurityTokenByName(session, scopeTokenName(geo), system, identityToken);
-	}
+    public Uni<ISecurityToken<?, ?>> findScope(
+            Mutiny.StatelessSession session, IGeography<?, ?> geo, ISystems<?, ?> system, UUID... identityToken) {
+        return securityTokenService.getSecurityTokenByName(session, scopeTokenName(geo), system, identityToken);
+    }
 }
-
-
-

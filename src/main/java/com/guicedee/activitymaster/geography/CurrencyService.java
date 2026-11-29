@@ -9,7 +9,6 @@ package com.guicedee.activitymaster.geography;
  * [✓] No parallel operations on a session
  * [✓] No session/transaction creation in libraries
  */
-
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.IClassificationService;
@@ -28,48 +27,71 @@ import static com.guicedee.activitymaster.fsdm.client.services.administration.Ac
 import static com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts.*;
 import static com.guicedee.activitymaster.geography.services.enumerations.GeographyClassifications.*;
 
-
 @Log4j2
 @Singleton
-public class CurrencyService
-{
-	@Inject
-	private IClassificationService<?> classificationService;
+public class CurrencyService {
+    @Inject
+    private IClassificationService<?> classificationService;
 
-	// ---- Stateless twins ----
+    // ---- Stateless twins ----
 
-	public Uni<IClassification<?, ?>> createCurrency(Mutiny.StatelessSession session, String code, String description, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		return new Classification().builder(session)
-				.withName(code).withConcept(Currency.concept(), system, identityToken).inActiveRange().inDateRange().withEnterprise(enterprise).getCount()
-				.chain(count -> count > 0 ? findCurrency(session, code, system, identityToken)
-						: classificationService.create(session, code, description, ClassificationXClassification, system, Currency.toString(), identityToken));
-	}
+    public Uni<IClassification<?, ?>> createCurrency(
+            Mutiny.StatelessSession session,
+            String code,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        return new Classification()
+                .builder(session)
+                .withName(code)
+                .withConcept(Currency.concept(), system, identityToken)
+                .inActiveRange()
+                .inDateRange()
+                .withEnterprise(enterprise)
+                .getCount()
+                .chain(count -> count > 0
+                        ? findCurrency(session, code, system, identityToken)
+                        : classificationService.create(
+                                session,
+                                code,
+                                description,
+                                ClassificationXClassification,
+                                system,
+                                Currency.toString(),
+                                identityToken));
+    }
 
-	public Uni<IClassification<?, ?>> findCurrency(Mutiny.StatelessSession session, String code, ISystems<?, ?> system, UUID... identityToken)
-	{
-		// Classification cannot be hydrated as an entity on a stateless session; use the scalar-projection finder.
-		return classificationService.find(session, code, Currency.concept(), system, identityToken)
-				.onItem().ifNull().failWith(() -> new GeographyException("Cannot find currency with code : " + code));
-	}
+    public Uni<IClassification<?, ?>> findCurrency(
+            Mutiny.StatelessSession session, String code, ISystems<?, ?> system, UUID... identityToken) {
+        // Classification cannot be hydrated as an entity on a stateless session; use the scalar-projection finder.
+        return classificationService
+                .find(session, code, Currency.concept(), system, identityToken)
+                .onItem()
+                .ifNull()
+                .failWith(() -> new GeographyException("Cannot find currency with code : " + code));
+    }
 
-	public Uni<IClassification<?, ?>> updateCurrency(Mutiny.StatelessSession session, String code, String description, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return findCurrency(session, code, system, identityToken)
-			.chain(toUpdate -> {
-				if (description != null) {
-					((Classification) toUpdate).setDescription(description);
-					// The found classification is a detached projection; update only the description column.
-					return session.createNativeQuery("update classification.classification set classificationdesc = :description"
-									+ " where classificationid = :id and enterpriseid = :enterprise")
-							.setParameter("description", description)
-							.setParameter("id", toUpdate.getId())
-							.setParameter("enterprise", system.getEnterprise().getId())
-							.executeUpdate()
-							.replaceWith(toUpdate);
-				}
-				return Uni.createFrom().item(toUpdate);
-			});
-	}
+    public Uni<IClassification<?, ?>> updateCurrency(
+            Mutiny.StatelessSession session,
+            String code,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return findCurrency(session, code, system, identityToken).chain(toUpdate -> {
+            if (description != null) {
+                ((Classification) toUpdate).setDescription(description);
+                // The found classification is a detached projection; update only the description column.
+                return session.createNativeQuery(
+                                "update classification.classification set classificationdesc = :description"
+                                        + " where classificationid = :id and enterpriseid = :enterprise")
+                        .setParameter("description", description)
+                        .setParameter("id", toUpdate.getId())
+                        .setParameter("enterprise", system.getEnterprise().getId())
+                        .executeUpdate()
+                        .replaceWith(toUpdate);
+            }
+            return Uni.createFrom().item(toUpdate);
+        });
+    }
 }

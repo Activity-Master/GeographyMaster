@@ -27,7 +27,6 @@ import static com.guicedee.activitymaster.geography.services.enumerations.Geogra
  * [✓] No parallel operations on a session
  * [✓] No session/transaction creation in libraries
  */
-
 @Log4j2
 @Singleton
 public class PlanetService {
@@ -40,15 +39,26 @@ public class PlanetService {
     @Inject
     private GeographyScopeTokenService scopeTokenService;
 
-
     // ---- Stateless twins ----
 
-    public Uni<IGeography<?, ?>> createPlanet(Mutiny.StatelessSession session, String code, String description, String originalUniqueID, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IGeography<?, ?>> createPlanet(
+            Mutiny.StatelessSession session,
+            String code,
+            String description,
+            String originalUniqueID,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, Planet.toString(), system, identityToken)
-                .chain(classification -> new Geography().builder(session)
-                        .withClassification((Classification) classification).withName(code).inDateRange().inActiveRange()
-                        .withEnterprise(enterprise).getCount()
+        return classificationService
+                .find(session, Planet.toString(), system, identityToken)
+                .chain(classification -> new Geography()
+                        .builder(session)
+                        .withClassification((Classification) classification)
+                        .withName(code)
+                        .inDateRange()
+                        .inActiveRange()
+                        .withEnterprise(enterprise)
+                        .getCount()
                         .chain(count -> {
                             if (count > 0) return findPlanet(session, code, system, identityToken);
                             Geography geo = new Geography();
@@ -60,41 +70,46 @@ public class PlanetService {
                             geo.setName(code);
                             geo.setDescription(description);
                             IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                            return acService.getActiveFlag(session, enterprise, identityToken)
+                            return acService
+                                    .getActiveFlag(session, enterprise, identityToken)
                                     .chain(activeFlag -> {
                                         geo.setActiveFlagID(activeFlag);
                                         return session.insert(geo).replaceWith(geo);
                                     })
                                     .chain(persisted -> {
                                         securityCollector.record(session, geo);
-                                        Uni<?> setupChain = scopeTokenService.ensureScope(session,
-                                                                                          geo,
-                                                                                          null,
-                                                                                          code,
-                                                                                          system,
-                                                                                          identityToken
-                                        );
+                                        Uni<?> setupChain = scopeTokenService.ensureScope(
+                                                session, geo, null, code, system, identityToken);
                                         if (originalUniqueID != null)
-                                            setupChain = setupChain.chain(() -> geo.addClassification(session,
-                                                                                                      GeoNameID.toString(),
-                                                                                                      originalUniqueID,
-                                                                                                      system,
-                                                                                                      identityToken
-                                            ));
+                                            setupChain = setupChain.chain(() -> geo.addClassification(
+                                                    session,
+                                                    GeoNameID.toString(),
+                                                    originalUniqueID,
+                                                    system,
+                                                    identityToken));
                                         return setupChain.map(r -> (IGeography<?, ?>) geo);
                                     });
                         }));
     }
 
-    public Uni<IGeography<?, ?>> findPlanet(Mutiny.StatelessSession session, String code, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IGeography<?, ?>> findPlanet(
+            Mutiny.StatelessSession session, String code, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
         // A type read during installation may still roll back. Resolve it in the caller's transaction.
-        return classificationService.find(session, Planet.toString(), system, identityToken)
+        return classificationService
+                .find(session, Planet.toString(), system, identityToken)
                 .map(c -> (Classification) c)
-                .chain(classification -> new Geography().builder(session)
-                        .withClassification(classification).withName(code).inDateRange().withEnterprise(enterprise).inActiveRange()
+                .chain(classification -> new Geography()
+                        .builder(session)
+                        .withClassification(classification)
+                        .withName(code)
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .inActiveRange()
                         .get()
-                        .onItem().ifNull().failWith(() -> new GeographyException("Unable to find planet"))
+                        .onItem()
+                        .ifNull()
+                        .failWith(() -> new GeographyException("Unable to find planet"))
                         .map(geo -> (IGeography<?, ?>) geo));
     }
 }

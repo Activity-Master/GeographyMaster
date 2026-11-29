@@ -17,19 +17,15 @@ public class GeographyFeatureCode implements Serializable {
 
     private GeographyFeatureClassesClassifications classClassification;
 
-    public String toString()
-    {
+    public String toString() {
         return code + " - " + description;
     }
 
-    public GeographyFeatureCode setCode(String code)
-    {
+    public GeographyFeatureCode setCode(String code) {
         this.code = code;
-        try
-        {
+        try {
             classClassification = GeographyFeatureClassesClassifications.valueOf(code.charAt(0) + "");
-        }catch (Exception e)
-        {
+        } catch (Exception e) {
             System.out.println("Invalid Feature Code, no Class found " + code);
             e.printStackTrace();
         }

@@ -10,19 +10,17 @@ import java.io.Serial;
 
 @Data
 @Accessors(chain = true)
-@EqualsAndHashCode(of="timezoneID",callSuper = false)
-public class GeographyTimezone
-		extends GeographyDefaultDto<GeographyTimezone>
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
+@EqualsAndHashCode(of = "timezoneID", callSuper = false)
+public class GeographyTimezone extends GeographyDefaultDto<GeographyTimezone> {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	private GeographyCountry countryCode;
+    private GeographyCountry countryCode;
 
-	@NotNull
-	private String timezoneID;
+    @NotNull
+    private String timezoneID;
 
-	private double offsetJan2016;
-	private double offsetJuly2016;
-	private double rawOffset;
+    private double offsetJan2016;
+    private double offsetJuly2016;
+    private double rawOffset;
 }
