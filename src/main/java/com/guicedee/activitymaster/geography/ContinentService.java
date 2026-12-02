@@ -62,9 +62,9 @@ public class ContinentService {
                         .inDateRange()
                         .inActiveRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count > 0) return findContinent(session, code, system, identityToken);
+                        .exists()
+                        .chain(exists -> {
+                            if (exists) return findContinent(session, code, system, identityToken);
                             Geography geo = new Geography();
                             geo.setId(UUID.randomUUID());
                             geo.setEnterpriseID(enterprise);

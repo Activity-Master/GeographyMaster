@@ -120,9 +120,9 @@ public class ProvinceService {
                         .inActiveRange()
                         .inDateRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count > 0) return findProvince(session, code, system, identityToken);
+                        .exists()
+                        .chain(exists -> {
+                            if (exists) return findProvince(session, code, system, identityToken);
                             Geography geo = new Geography();
                             geo.setId(UUID.randomUUID());
                             geo.setEnterpriseID(enterprise);

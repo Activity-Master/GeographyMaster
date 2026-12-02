@@ -118,9 +118,9 @@ public class TownService {
                         .inActiveRange()
                         .inDateRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count > 0) return findTown(session, district, name, system, identityToken);
+                        .exists()
+                        .chain(exists -> {
+                            if (exists) return findTown(session, district, name, system, identityToken);
                             Geography geo = new Geography();
                             geo.setId(UUID.randomUUID());
                             geo.setEnterpriseID(enterprise);

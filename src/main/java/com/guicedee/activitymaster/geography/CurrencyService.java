@@ -49,8 +49,8 @@ public class CurrencyService {
                 .inActiveRange()
                 .inDateRange()
                 .withEnterprise(enterprise)
-                .getCount()
-                .chain(count -> count > 0
+                .exists()
+                .chain(exists -> exists
                         ? findCurrency(session, code, system, identityToken)
                         : classificationService.create(
                                 session,

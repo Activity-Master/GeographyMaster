@@ -58,9 +58,9 @@ public class PlanetService {
                         .inDateRange()
                         .inActiveRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count > 0) return findPlanet(session, code, system, identityToken);
+                        .exists()
+                        .chain(exists -> {
+                            if (exists) return findPlanet(session, code, system, identityToken);
                             Geography geo = new Geography();
                             geo.setId(UUID.randomUUID());
                             geo.setEnterpriseID(enterprise);

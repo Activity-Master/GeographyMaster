@@ -152,9 +152,9 @@ public class PostalCodeService {
                         .inActiveRange()
                         .inDateRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count > 0) return findPostalCode(session, town, formattedCode, system, identityToken);
+                        .exists()
+                        .chain(exists -> {
+                            if (exists) return findPostalCode(session, town, formattedCode, system, identityToken);
                             Geography geo = new Geography();
                             geo.setId(UUID.randomUUID());
                             geo.setEnterpriseID(enterprise);
@@ -212,9 +212,9 @@ public class PostalCodeService {
                         .inActiveRange()
                         .inDateRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count > 0)
+                        .exists()
+                        .chain(exists -> {
+                            if (exists)
                                 return findPostalCodeSuburb(session, formattedCode, description, system, identityToken);
                             Geography geo = new Geography();
                             geo.setId(UUID.randomUUID());

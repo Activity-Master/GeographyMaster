@@ -1276,9 +1276,9 @@ public class GeographyService implements IProgressable, IGeographyService<Geogra
         Geography geo = new Geography();
         return geo.builder(session)
                 .withGeoNameID(geoData.getGeonameId().toString())
-                .getCount()
-                .chain(count -> {
-                    if (count > 0) return Uni.createFrom().item(geoData);
+                .exists()
+                .chain(exists -> {
+                    if (exists) return Uni.createFrom().item(geoData);
                     geo.setId(UUID.randomUUID());
                     geo.setName(geoData.getName());
                     geo.setDescription(geoData.getAsciiname());

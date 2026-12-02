@@ -57,8 +57,8 @@ public class TimeZoneService {
                 .inActiveRange()
                 .inDateRange()
                 .withEnterprise(enterprise)
-                .getCount()
-                .chain(count -> count > 0
+                .exists()
+                .chain(exists -> exists
                         ? findTimeZone(session, code, system, identityToken)
                         : classificationService.create(
                                 session, code, description, TimeZone.concept(), system, 0, identityToken));

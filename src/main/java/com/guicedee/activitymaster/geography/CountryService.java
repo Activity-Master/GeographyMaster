@@ -83,9 +83,9 @@ public class CountryService {
                         .inActiveRange()
                         .inDateRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count > 0) return findCountry(session, iso, system, identityToken);
+                        .exists()
+                        .chain(exists -> {
+                            if (exists) return findCountry(session, iso, system, identityToken);
                             Geography geo = new Geography();
                             geo.setId(UUID.randomUUID());
                             geo.setEnterpriseID(enterprise);
