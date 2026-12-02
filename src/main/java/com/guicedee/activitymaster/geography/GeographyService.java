@@ -102,7 +102,7 @@ public class GeographyService implements IProgressable, IGeographyService<Geogra
 
     public Uni<Geography> findGeographyByID(Mutiny.StatelessSession session, UUID geographyID) {
         if (geographyID == null) return Uni.createFrom().nullItem();
-        return session.get(Geography.class, geographyID);
+        return session.find(Geography.class, geographyID);
     }
 
     // ---------------------------------------------------------------------------------------------
